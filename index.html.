@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>STEAM GO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000">
+<style>
+:root{--y:#FFD400;--bg:#000;--c:#161616;--c2:#262626;--t:#f4f4f4;--m:#9b9b9b;--er:#ff5d5d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:12px 14px 96px}
+h2{margin:8px 0}h3{margin:18px 0 6px;font-size:15px;color:var(--y)}a{color:var(--y)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:19px}
+.logo i{font-style:normal;background:var(--y);color:#000;padding:0 8px;border-radius:8px 8px 8px 0}
+.card{background:var(--c);border:1px solid var(--c2);border-radius:16px;padding:12px;margin:8px 0;color:var(--t);text-align:left;display:block;width:100%;font:inherit}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:var(--y);color:#000;font:inherit;font-weight:800;font-size:16px;margin:8px 0;text-align:center;text-decoration:none}
+.btn.g{background:var(--c2);color:var(--t)}.btn.s{display:inline-block;width:auto;padding:9px 13px;font-size:13px;margin:6px 6px 0 0}
+input,textarea,select{width:100%;background:var(--c2);border:1px solid #333;color:var(--t);border-radius:12px;padding:12px;font:inherit;margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .card{text-align:center;font-size:30px}.grid b{display:block;font-size:14px}
+.chips,.ph{display:flex;flex-wrap:wrap;gap:6px}.ph img{width:70px;height:70px;object-fit:cover;border-radius:10px}
+.sel{border-color:var(--y)!important;box-shadow:0 0 0 1px var(--y)}
+.ban{background:linear-gradient(120deg,var(--y),#ffb800);color:#000;border-radius:16px;padding:16px;margin:8px 0}.ban span{display:block;font-size:12px}
+.bar{height:6px;background:var(--c2);border-radius:6px;margin:8px 0}.bar i{display:block;height:100%;background:var(--y);border-radius:6px}
+.m{color:var(--m);font-size:12px}.x{position:absolute;top:2px;right:2px;background:#000c;color:#fff;border:0;border-radius:50%;width:22px;height:22px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000;border-top:1px solid var(--c2);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;background:none;border:0;color:var(--m);font:inherit;font-size:13px}.nav .on{color:var(--y);font-weight:700}
+.qr{width:120px;height:120px;margin:8px auto;background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/20px 20px;border:8px solid #fff;border-radius:8px}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--y);color:#000;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90%}
+</style></head><body><div id="app"><p class="m" style="padding:30px;text-align:center">Memuat...</p></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://babjrsvofmhfpmmtmxhn.supabase.co',SB_KEY='sb_publishable_MyL92l-jL9jGOUKeex5OHg_UlLOrxJ7';
+const $=s=>document.querySelector(s),rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID'),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST={pending:'Menunggu konfirmasi',accepted:'Pesanan diterima',assigned:'Petugas ditugaskan',on_the_way:'Petugas menuju lokasi',arrived:'Petugas tiba',in_progress:'Sedang dikerjakan',done:'Pengerjaan selesai',cancelled:'Pesanan dibatalkan'},ORD=['pending','accepted','assigned','on_the_way','arrived','in_progress','done'];
+const PS={unpaid:'Belum dibayar',pending_verification:'Menunggu verifikasi',paid:'Lunas',failed:'Gagal'};
+const NX={assigned:['on_the_way','Berangkat ke lokasi'],on_the_way:['arrived','Saya sudah tiba'],arrived:['in_progress','Mulai dikerjakan']};
+const SUB={motor:['Matic','Bebek','Sport','Motor Besar'],mobil:['City Car','Sedan','MPV','SUV','Lainnya']};
+const PAY={cash:['Tunai','Bayar langsung ke petugas setelah pengerjaan selesai.'],transfer:['Transfer Bank','Rekening akan ditampilkan admin (isi rekening resmi di aplikasi). Pembayaran aktif setelah admin memverifikasi.'],qris:['QRIS','Kode QRIS resmi menyusul. Pembayaran aktif setelah admin memverifikasi.']};
+let db=null,me=null,view='home',W=null,am='login',svcs=[],ords=[],ppl=[],nts=[],U={};
+try{if(SB_URL.startsWith('http'))db=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3000)}
+const O=id=>ords.find(o=>o.id==id),wl=n=>{n=String(n||'').replace(/\D/g,'');return 'https://wa.me/'+(n[0]=='0'?'62'+n.slice(1):n)};
+async function boot(){if(!db)return R();const{data:{session}}=await db.auth.getSession();if(session)await loadMe(session.user.id);else R()}
+async function loadMe(id){const{data,error}=await db.from('profiles').select('*').eq('id',id).single();if(error||!data){toast('Profil tidak ditemukan');return R()}me=data;view='home';await load();R()}
+async function load(){
+ const[a,b]=await Promise.all([db.from('orders').select('*,order_photos(kind,path),cust:profiles!orders_customer_id_fkey(full_name,whatsapp)').order('created_at',{ascending:false}),db.from('services').select('*').order('id')]);
+ if(a.error)toast(a.error.message);ords=a.data||[];svcs=b.data||[];
+ if(me.role=='admin'){const p=await db.from('profiles').select('*').order('created_at');ppl=p.data||[]}
+ if(me.role=='customer'){const n=await db.from('notifications').select('*').order('id',{ascending:false}).limit(4);nts=n.data||[]}
+ const paths=[...new Set(ords.flatMap(o=>o.order_photos.map(p=>p.path)))];
+ if(paths.length){const{data}=await db.storage.from('order-photos').createSignedUrls(paths,3600);(data||[]).forEach(d=>{if(d.signedUrl)U[d.path]=d.signedUrl})}}
+function R(){
+ if(!db){$('#app').innerHTML='<h2>Konfigurasi belum diisi</h2><p class=m>Isi SB_URL dan SB_KEY di bagian atas file.</p>';return}
+ let h=`<div class=top><div class=logo><svg width=26 height=18 viewBox="0 0 26 18"><path d="M2 10l3-6h14l4 5h2v5H2z" fill="#FFD400"/><circle cx=7 cy=15 r=2.5 fill="#000" stroke="#FFD400"/><circle cx=19 cy=15 r=2.5 fill="#000" stroke="#FFD400"/></svg>STEAM<i>GO</i></div>`+(me?`<div><button class="btn s g" onclick="rf()">↻</button><button class="btn s g" onclick="out()">Keluar</button></div>`:'')+`</div>`;
+ h+=!me?auth():me.role=='customer'?C():me.role=='staff'?P():A();$('#app').innerHTML=h}
+async function rf(){await load();R();toast('Diperbarui')}
+async function out(){await db.auth.signOut();me=null;W=null;R()}
+function auth(){const r=am=='reg';return `<h2>${r?'Daftar':'Masuk'}</h2><p class=m>Your Vehicle Wash, Just One Tap Away.</p>`+(r?'<input id=an placeholder="Nama lengkap"><input id=aw placeholder="Nomor WhatsApp" type=tel>':'')+`<input id=ae placeholder="Email" type=email><input id=ap placeholder="Password (min 6 karakter)" type=password><button class=btn onclick="au()">${r?'Daftar':'Masuk'}</button><button class="btn g" onclick="am='${r?'login':'reg'}';R()">${r?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>`}
+async function au(){const g=i=>($('#'+i)||{}).value||'',e=g('ae').trim(),p=g('ap');if(!e||p.length<6)return toast('Isi email dan password minimal 6 karakter');
+ if(am=='reg'){const n=g('an').trim(),w=g('aw').trim();if(!n||w.length<9)return toast('Lengkapi nama dan WhatsApp');
+  const{data,error}=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n,whatsapp:w}}});if(error)return toast(error.message);
+  if(!data.session)return toast('Akun dibuat. Cek email untuk konfirmasi, lalu masuk');await loadMe(data.user.id)}
+ else{const{data,error}=await db.auth.signInWithPassword({email:e,password:p});if(error)return toast('Email atau password salah');await loadMe(data.user.id)}}
+function C(){
+ const nav=`<div class=nav>`+[['home','Beranda'],['orders','Pesanan']].map(([k,l])=>`<button class="${view==k?'on':''}" onclick="view='${k}';W=null;R()">${l}</button>`).join('')+`</div>`;
+ if(view=='wiz')return wiz()+nav;
+ if(view=='orders')return `<h2>Pesanan Saya</h2>`+(ords.map(o=>oc(o,'c')).join('')||'<p class=m>Belum ada pesanan.</p>')+nav;
+ return `<h2>Halo, ${esc((me.full_name||'').split(' ')[0])}</h2><div class=ban><b>Diskon 20% pesanan pertama</b><span>Masukkan kode GOFIRST saat pembayaran</span></div><button class=btn onclick="start()">Pesan Sekarang</button><div class=grid><button class=card onclick="start('motor')">🏍️<b>Cuci Motor</b></button><button class=card onclick="start('mobil')">🚗<b>Cuci Mobil</b></button></div><h3>Layanan</h3>`+svcs.filter(s=>s.active).map(s=>`<div class=card><b>${esc(s.name)}</b><span style=float:right;color:var(--y)>mulai ${rp(s.price_motor)}</span><div class=m>${esc(s.description)}, sekitar ${s.duration_min} menit</div></div>`).join('')+(nts.length?`<h3>Notifikasi</h3>`+nts.map(n=>`<div class=card>🔔 ${esc(n.title)} <span class=m>${esc(n.body)}</span></div>`).join(''):'')+(ords[0]?`<h3>Pesanan terakhir</h3>`+oc(ords[0],'c'):'')+nav}
+function start(t){t=t||'motor';W={step:0,v:{type:t,sub:SUB[t][0],brand:'',plat:'',svc:null,photos:[],addr:'',lat:null,lng:null,pat:'',note:'',when:'now',date:'',time:'',pay:'cash',promo:''}};view='wiz';R()}
+const price=v=>{const s=svcs.find(x=>x.id==v.svc);return s?(v.type=='mobil'?s.price_car:s.price_motor):0};
+function wiz(){const v=W.v,k=W.step,I=(f,p)=>`<input placeholder="${p}" value="${esc(v[f])}" oninput="W.v.${f}=this.value">`,T=['Kendaraan','Layanan','Foto kendaraan','Lokasi','Jadwal','Pembayaran','Konfirmasi'];let b='';
+if(k==0)b=`<div class=grid>`+['motor','mobil'].map(t=>`<button class="card ${v.type==t?'sel':''}" onclick="W.v.type='${t}';W.v.sub=SUB.${t}[0];R()">${t=='motor'?'🏍️':'🚗'}<b>${t=='motor'?'Motor':'Mobil'}</b></button>`).join('')+`</div><div class=chips>`+SUB[v.type].map(s=>`<button class="btn s ${v.sub==s?'':'g'}" onclick="W.v.sub='${s}';R()">${s}</button>`).join('')+`</div>`+I('brand','Merek dan model, misal Honda Beat')+I('plat','Nomor polisi (opsional)');
+if(k==1)b=svcs.filter(s=>s.active).map(s=>`<button class="card ${v.svc==s.id?'sel':''}" onclick="W.v.svc=${s.id};R()"><b>${esc(s.name)}</b><span style=float:right;color:var(--y)>${rp(v.type=='mobil'?s.price_car:s.price_motor)}</span><div class=m>${esc(s.description)}, sekitar ${s.duration_min} menit</div></button>`).join('');
+if(k==2)b=`<p class=m>Foto kendaraan sebelum pengerjaan wajib diunggah untuk dokumentasi.</p><label class="btn s">📷 Kamera<input hidden type=file accept="image/*" capture=environment onchange="addP(this,W.v.photos)"></label><label class="btn s g">🖼️ Galeri<input hidden type=file accept="image/*" multiple onchange="addP(this,W.v.photos)"></label><div class=ph style=margin-top:10px>`+v.photos.map((p,i)=>`<div style=position:relative><img src="${p.url}"><button class=x onclick="W.v.photos.splice(${i},1);R()">✕</button></div>`).join('')+`</div>`;
+if(k==3)b=`<button class=btn onclick="gps()">📍 Gunakan lokasi GPS saya</button>`+(v.lat?`<p class=m>Koordinat ${v.lat}, ${v.lng}. <a target=_blank href="https://www.google.com/maps?q=${v.lat},${v.lng}">Buka di Google Maps</a></p>`:'')+`<textarea rows=2 placeholder="Alamat lengkap" oninput="W.v.addr=this.value">${esc(v.addr)}</textarea>`+I('pat','Patokan lokasi')+I('note','Catatan untuk petugas')+`<div class=chips>`+['Rumah','Kantor'].map(a=>`<button class="btn s g" onclick="useA('${a}')">Pakai ${a}</button><button class="btn s g" onclick="svA('${a}')">Simpan ${a}</button>`).join('')+`</div>`;
+if(k==4)b=`<div class=grid>`+[['now','Sekarang'],['later','Pilih jadwal']].map(([x,l])=>`<button class="card ${v.when==x?'sel':''}" style=font-size:15px onclick="W.v.when='${x}';R()">${l}</button>`).join('')+`</div>`+(v.when=='later'?`<input type=date value="${v.date}" oninput="W.v.date=this.value"><input type=time value="${v.time}" oninput="W.v.time=this.value">`:'');
+if(k==5)b=Object.keys(PAY).map(p=>`<button class="card ${v.pay==p?'sel':''}" onclick="W.v.pay='${p}';R()"><b>${PAY[p][0]}</b><div class=m>${PAY[p][1]}</div>${p=='qris'&&v.pay=='qris'?'<div class=qr></div>':''}</button>`).join('')+I('promo','Kode promo (opsional)')+`<p><b>Total sebelum promo: ${rp(price(v))}</b></p><p class=m>Diskon promo dihitung otomatis saat pesanan dibuat.</p>`;
+if(k==6){const s=svcs.find(x=>x.id==v.svc);b=`<div class=card><b>${esc(me.full_name)}</b> · ${esc(me.whatsapp)}<br>${v.type} ${esc(v.sub)} ${esc(v.brand)} ${esc(v.plat)}<br>${esc(s&&s.name)}<br>📍 ${esc(v.addr)}<br>🕒 ${v.when=='now'?'Sekarang':esc(v.date+' '+v.time)}<br>Bayar: ${PAY[v.pay][0]}<div class=ph>${v.photos.map(p=>`<img src="${p.url}">`).join('')}</div><h3>Total ${rp(price(v))}</h3></div><button class=btn id=sb onclick="sub()">KONFIRMASI PESANAN</button>`}
+return `<h2>${T[k]}</h2><div class=bar><i style="width:${(k+1)/7*100}%"></i></div>${b}<div style=display:flex;gap:8px><button class="btn g" onclick="nx(-1)">Kembali</button>${k<6?'<button class=btn onclick="nx(1)">Lanjut</button>':''}</div>`}
+function nx(d){const v=W.v;if(d>0){const e=[()=>!v.brand.trim()&&'Isi merek dan model',()=>!v.svc&&'Pilih layanan',()=>!v.photos.length&&'Unggah minimal 1 foto kendaraan',()=>!v.addr.trim()&&'Isi alamat lengkap',()=>v.when=='later'&&(!v.date||!v.time)&&'Pilih tanggal dan jam',()=>0][W.step]();if(e)return toast(e)}W.step+=d;if(W.step<0){view='home';W=null}R()}
+function addP(inp,arr,cb){[...inp.files].forEach(f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{arr.push({blob:b,url:URL.createObjectURL(b)});cb?cb():R()},'image/jpeg',.7)};im.src=URL.createObjectURL(f)});inp.value=''}
+function gps(){if(!navigator.geolocation)return toast('GPS tidak didukung perangkat ini');navigator.geolocation.getCurrentPosition(p=>{W.v.lat=+p.coords.latitude.toFixed(6);W.v.lng=+p.coords.longitude.toFixed(6);if(!W.v.addr)W.v.addr='Lokasi GPS '+W.v.lat+', '+W.v.lng;R()},()=>toast('GPS tidak diizinkan, isi alamat manual'))}
+async function useA(k){const{data}=await db.from('saved_addresses').select('*').eq('label',k).maybeSingle();if(!data)return toast('Belum ada alamat '+k);Object.assign(W.v,{addr:data.address,lat:data.lat,lng:data.lng,pat:data.landmark||''});R()}
+async function svA(k){const v=W.v;if(!v.addr)return toast('Isi alamat dulu');const{error}=await db.from('saved_addresses').upsert({user_id:me.id,label:k,address:v.addr,landmark:v.pat,lat:v.lat,lng:v.lng},{onConflict:'user_id,label'});toast(error?error.message:'Alamat '+k+' tersimpan')}
+async function up(blob){const path=me.id+'/'+crypto.randomUUID()+'.jpg',{error}=await db.storage.from('order-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path}
+async function sub(){const v=W.v,b=$('#sb');b.disabled=true;b.textContent='Mengirim...';
+ try{const paths=[];for(const f of v.photos)paths.push(await up(f.blob));
+  const{error}=await db.rpc('create_order',{p:{vehicle_type:v.type,vehicle_sub:v.sub,brand_model:v.brand,plate:v.plat,service_id:v.svc,address:v.addr,landmark:v.pat,note:v.note,lat:v.lat,lng:v.lng,scheduled_at:v.when=='later'?new Date(v.date+'T'+v.time).toISOString():null,pay_method:v.pay,promo_code:v.promo,photos:paths}});
+  if(error)throw error;W=null;view='orders';await load();R();toast('Pesanan tersimpan')}
+ catch(e){toast(e.message||'Gagal mengirim');b.disabled=false;b.textContent='KONFIRMASI PESANAN'}}
+function oc(o,m){const ph=k=>o.order_photos.filter(p=>p.kind==k).map(p=>U[p.path]?`<img src="${U[p.path]}">`:'').join(''),x=o.status=='cancelled',i=ORD.indexOf(o.status),a=ph('after');
+return `<div class=card><b>${o.code}</b> <span class=m>${o.vehicle_type} ${esc(o.vehicle_sub)} ${esc(o.brand_model)} ${esc(o.plate)}</span><br>${esc(o.service_name)}, ${rp(o.total)}${o.discount?' <span class=m>(diskon '+rp(o.discount)+')</span>':''}<div class=bar><i style="width:${x?0:i/6*100}%"></i></div><b style="color:${x?'var(--er)':'var(--y)'}">${ST[o.status]}</b><div class=m>Bayar: ${o.pay_method=='cash'?'Tunai':o.pay_method=='qris'?'QRIS':'Transfer'}, ${PS[o.pay_status]}</div><div class=m>📍 ${esc(o.address)}${o.landmark?' ('+esc(o.landmark)+')':''}${o.note?'<br>Catatan: '+esc(o.note):''}<br>🕒 ${o.scheduled_at?esc(new Date(o.scheduled_at).toLocaleString('id-ID')):'Sekarang'}${m!='c'&&o.cust?'<br>Pelanggan: '+esc(o.cust.full_name):''}</div><div class=m>Sebelum pengerjaan</div><div class=ph>${ph('before')}</div>${a?'<div class=m>Sesudah pengerjaan</div><div class=ph>'+a+'</div>':''}${acts(o,m)}</div>`}
+function acts(o,m){if(o.status=='cancelled')return '';let h='';const b=(l,f,c)=>`<button class="btn s ${c||''}" onclick="${f}">${l}</button>`,s=o.status,i=o.id;
+if(m=='c'){if(s=='pending'||s=='accepted')h+=b('Batalkan',`rpc('set_order_status',{p_order:'${i}',p_status:'cancelled'})`,'g');
+ if(s=='done'&&!o.rating)h+='<div class=m style=margin-top:8px>Beri penilaian</div><input id=rv'+i.slice(0,6)+' placeholder="Tulis ulasan">'+[1,2,3,4,5].map(n=>b('★',`rate('${i}',${n})`,'g')).join('');
+ if(o.rating)h+=`<div class=m>Penilaian Anda: ${'★'.repeat(o.rating)}</div>`;
+ h+=`<a class="btn s g" target=_blank href="https://wa.me/6281234567890">Hubungi CS</a>`}
+if(m=='s'){if(s=='accepted'&&!o.staff_id)h+=b('Terima',`rpc('accept_order',{p_order:'${i}'})`);
+ else if(o.staff_id==me.id){if(NX[s])h+=b(NX[s][1],`rpc('set_order_status',{p_order:'${i}',p_status:'${NX[s][0]}'})`);
+  if(s=='arrived'||s=='in_progress')h+=`<label class="btn s g">+ Foto sesudah<input hidden type=file accept="image/*" capture=environment onchange="aft(this,'${i}')"></label>`;
+  if(s=='in_progress')h+=b('Selesaikan',`rpc('set_order_status',{p_order:'${i}',p_status:'done'})`);
+  if(o.cust)h+=`<a class="btn s g" target=_blank href="${wl(o.cust.whatsapp)}">Hubungi pelanggan</a>`}}
+if(m=='a'){if(s=='pending')h+=b('Terima pesanan',`rpc('set_order_status',{p_order:'${i}',p_status:'accepted'})`);if(o.pay_status=='pending_verification')h+=b('Verifikasi bayar',`rpc('verify_payment',{p_order:'${i}'})`);if(s!='done')h+=b('Batalkan',`rpc('set_order_status',{p_order:'${i}',p_status:'cancelled'})`,'g')}
+return h}
+async function rpc(fn,args){const{error}=await db.rpc(fn,args);if(error)toast(error.message);await load();R()}
+async function rate(id,n){const el=$('#rv'+id.slice(0,6));await rpc('rate_order',{p_order:id,p_rating:n,p_review:el?el.value:''})}
+async function aft(inp,id){const arr=[];addP(inp,arr,async()=>{try{const path=await up(arr[0].blob);const{error}=await db.rpc('add_after_photo',{p_order:id,p_path:path});if(error)throw error;toast('Foto tersimpan');await load();R()}catch(e){toast(e.message)}})}
+function P(){const l=ords.filter(o=>o.status!='cancelled');return `<h2>Dashboard Petugas</h2><p class=m>${esc(me.full_name)}. Pesanan baru muncul setelah dikonfirmasi admin.</p>`+(l.map(o=>oc(o,'s')).join('')||'<p class=m>Belum ada tugas.</p>')}
+async function updS(id,f,v){const{error}=await db.from('services').update({[f]:/^price/.test(f)?+v:v}).eq('id',id);toast(error?error.message:'Tersimpan')}
+async function addS(){const{error}=await db.from('services').insert({name:'Layanan baru',description:'Layanan tambahan',price_motor:25000,price_car:50000});if(error)toast(error.message);await load();R()}
+async function offS(id){await db.from('services').update({active:false}).eq('id',id);await load();R()}
+function A(){const paid=ords.filter(o=>o.status!='cancelled'&&o.pay_status=='paid').reduce((a,o)=>a+o.total,0);
+return `<h2>Dashboard Admin</h2><div class=grid><div class=card><b>${ords.length}</b><div class=m>Pesanan</div></div><div class=card><b>${rp(paid)}</b><div class=m>Pendapatan lunas</div></div></div><h3>Pesanan</h3>`+(ords.map(o=>oc(o,'a')).join('')||'<p class=m>Belum ada pesanan.</p>')+`<h3>Layanan dan harga</h3>`+svcs.filter(s=>s.active).map(s=>`<div class=card><input value="${esc(s.name)}" onchange="updS(${s.id},'name',this.value)"><div class=m>Harga motor</div><input type=number value=${s.price_motor} onchange="updS(${s.id},'price_motor',this.value)"><div class=m>Harga mobil</div><input type=number value=${s.price_car} onchange="updS(${s.id},'price_car',this.value)"><button class="btn s g" onclick="offS(${s.id})">Nonaktifkan</button></div>`).join('')+`<button class="btn g" onclick="addS()">+ Tambah layanan</button><h3>Pengguna dan peran</h3>`+ppl.map(p=>`<div class=card><b>${esc(p.full_name||'-')}</b><div class=m>${esc(p.email)}</div><select onchange="setRole('${p.id}',this.value)">`+['customer','staff','admin'].map(r=>`<option ${p.role==r?'selected':''}>${r}</option>`).join('')+`</select></div>`).join('')}
+async function setRole(id,r){await rpc('set_user_role',{p_user:id,p_role:r});toast('Peran diubah')}
+boot();
+</script></body></html>
