@@ -100,7 +100,7 @@ if(m=='c'){if(s=='pending'||s=='accepted')h+=b('Batalkan',`rpc('set_order_status
  if(s=='done'&&!o.rating)h+='<div class=m style=margin-top:8px>Beri penilaian</div><input id=rv'+i.slice(0,6)+' placeholder="Tulis ulasan">'+[1,2,3,4,5].map(n=>b('★',`rate('${i}',${n})`,'g')).join('');
  if(o.rating)h+=`<div class=m>Penilaian Anda: ${'★'.repeat(o.rating)}</div>`;
  if(o.pay_method=='qris'&&o.pay_status=='pending_verification')h+=`<details style=margin-top:8px><summary class=m>Tampilkan QRIS untuk membayar</summary>${qimg()}</details>`;
- h+=`<a class="btn s g" target=_blank href="https://wa.me/6281234567890">Hubungi CS</a>`}
+ h+=`<a class="btn s g" target=_blank href="https://wa.me/6285711113189">Hubungi CS</a>`}
 if(m=='s'){if(s=='accepted'&&!o.staff_id)h+=b('Terima',`rpc('accept_order',{p_order:'${i}'})`);
  else if(o.staff_id==me.id){if(NX[s])h+=b(NX[s][1],`rpc('set_order_status',{p_order:'${i}',p_status:'${NX[s][0]}'})`);
   if(s=='arrived'||s=='in_progress')h+=`<label class="btn s g">+ Foto sesudah<input hidden type=file accept="image/*" capture=environment onchange="aft(this,'${i}')"></label>`;
