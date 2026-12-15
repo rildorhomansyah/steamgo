@@ -32,7 +32,7 @@ const $=s=>document.querySelector(s),rp=n=>'Rp'+Math.round(n||0).toLocaleString(
 const ST={pending:'Menunggu konfirmasi',accepted:'Pesanan diterima',assigned:'Petugas ditugaskan',on_the_way:'Petugas menuju lokasi',arrived:'Petugas tiba',in_progress:'Sedang dikerjakan',done:'Pengerjaan selesai',cancelled:'Pesanan dibatalkan'},ORD=['pending','accepted','assigned','on_the_way','arrived','in_progress','done'];
 const PS={unpaid:'Belum dibayar',pending_verification:'Menunggu verifikasi',paid:'Lunas',failed:'Gagal'};
 const NX={assigned:['on_the_way','Berangkat ke lokasi'],on_the_way:['arrived','Saya sudah tiba'],arrived:['in_progress','Mulai dikerjakan']};
-const SUB={motor:['Matic','Bebek','Sport','Motor Besar'],mobil:['City Car','Sedan','MPV','SUV','Lainnya']};
+const SUB={motor:['Motor Kecil','Motor Besar'],mobil:['Mobil Kecil','Mobil Besar']};
 const PAY={cash:['Tunai','Bayar langsung ke petugas setelah pengerjaan selesai.'],transfer:['Transfer Bank','Rekening akan ditampilkan admin (isi rekening resmi di aplikasi). Pembayaran aktif setelah admin memverifikasi.'],qris:['QRIS','Kode QRIS resmi menyusul. Pembayaran aktif setelah admin memverifikasi.']};
 let db=null,me=null,view='home',W=null,am='login',svcs=[],ords=[],ppl=[],nts=[],U={};
 try{if(SB_URL.startsWith('http'))db=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
