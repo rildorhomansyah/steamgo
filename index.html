@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>STEAM GO</title>
+<html lang="id"><head><script>
+function tampil(p){
+  document.addEventListener('DOMContentLoaded',show);
+  if(document.body) show();
+  function show(){
+    var d=document.createElement('pre');
+    d.style.cssText='color:red;white-space:pre-wrap;padding:12px';
+    d.textContent=p;
+    document.body.appendChild(d);
+  }
+}
+addEventListener('error',function(e){
+  var t=e.target;
+  tampil(e.message || 'Gagal memuat: '+(t.src||t.href));
+},true);
+addEventListener('unhandledrejection',function(e){
+  tampil('Promise: '+(e.reason&&e.reason.message||e.reason));
+});
+</script><meta charset="utf-8"><title>STEAM GO</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000">
 <style>
 :root{--y:#FFD400;--bg:#000;--c:#161616;--c2:#262626;--t:#f4f4f4;--m:#9b9b9b;--er:#ff5d5d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
