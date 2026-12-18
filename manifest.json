@@ -1,0 +1,17 @@
+{
+  "name": "STEAM GO",
+  "short_name": "STEAM GO",
+  "description": "Cuci kendaraan panggilan. Pesan lewat aplikasi, petugas datang ke lokasi.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "id",
+  "icons": [
+    {"src": "https://babjrsvofmhfpmmtmxhn.supabase.co/storage/v1/object/public/assets/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "https://babjrsvofmhfpmmtmxhn.supabase.co/storage/v1/object/public/assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
