@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>STEAM GO</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json"><link rel="icon" href="https://babjrsvofmhfpmmtmxhn.supabase.co/storage/v1/object/public/assets/logo.png"><link rel="apple-touch-icon" href="https://babjrsvofmhfpmmtmxhn.supabase.co/storage/v1/object/public/assets/logo.png">
 <style>
 :root{--y:#FFD400;--bg:#000;--c:#161616;--c2:#262626;--t:#f4f4f4;--m:#9b9b9b;--er:#ff5d5d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -138,5 +138,6 @@ async function chPw(){const a=($('#p1')||{}).value||'',b=($('#p2')||{}).value||'
 function upAsset(inp,name,type,max){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');if(type=='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);c.toBlob(async b=>{const{error}=await db.storage.from('assets').upload(name,b,{contentType:type,upsert:true,cacheControl:'60'});if(error)return toast(error.message);AV=Date.now();R();toast('Tersimpan')},type,.85)};im.src=URL.createObjectURL(f);inp.value=''}
 async function asg(id){const el=$('#sf'+id.slice(0,6));if(!el||!el.value)return toast('Pilih petugas dulu');const{error}=await db.rpc('assign_order',{p_order:id,p_staff:el.value});if(error)return toast(error.message);await load();R();toast('Petugas ditugaskan')}
 async function setRole(id,r){await rpc('set_user_role',{p_user:id,p_role:r});toast('Peran diubah')}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 boot();
 </script></body></html>
