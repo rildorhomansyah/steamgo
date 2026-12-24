@@ -181,4 +181,6 @@ function notifState(){return 'Notification' in window?(Notification.permission==
 function askNotif(){if(!('Notification' in window))return toast('Perangkat ini tidak mendukung notifikasi');Notification.requestPermission().then(p=>{toast(p=='granted'?'Notifikasi aktif':'Izin notifikasi tidak diberikan');R()})}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 boot();
-</script></body></html>
+</script>
+<script src="fix.js"></script>
+</body></html>
